@@ -127,10 +127,16 @@ def init_google_sheets():
     bot_dir = Path(__file__).parent
 
     if creds_b64:
-        # Mode 1: Service Account (base64 encoded JSON)
+        # Mode 1: Service Account (env var — base64 or raw JSON)
         logger.info("Using Service Account authentication")
-        creds_json = base64.b64decode(creds_b64).decode("utf-8")
-        creds_data = json.loads(creds_json)
+        # Try raw JSON first, then base64
+        if creds_b64.strip().startswith("{"):
+            creds_data = json.loads(creds_b64)
+        else:
+            # Fix padding if needed
+            padded = creds_b64 + "=" * (-len(creds_b64) % 4)
+            creds_json = base64.b64decode(padded).decode("utf-8")
+            creds_data = json.loads(creds_json)
 
         # Write to temp file for gspread
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
