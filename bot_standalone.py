@@ -694,10 +694,28 @@ def main():
         run_oauth_flow()
         return
 
-    # Initialize Google Sheets
-    init_google_sheets()
+    # Check required env vars
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    if not token:
+        logger.error("TELEGRAM_BOT_TOKEN is not set!")
+        sys.exit(1)
 
-    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    openai_key = os.environ.get("OPENAI_API_KEY", "")
+    if not openai_key:
+        logger.warning("OPENAI_API_KEY is not set — /search will not work")
+
+    creds_b64 = os.environ.get("GOOGLE_CREDENTIALS_JSON", "")
+    logger.info(f"GOOGLE_CREDENTIALS_JSON length: {len(creds_b64)}")
+    logger.info(f"SPREADSHEET_ID: {SPREADSHEET_ID}")
+
+    # Initialize Google Sheets
+    try:
+        init_google_sheets()
+    except Exception as e:
+        logger.error(f"Failed to init Google Sheets: {e}")
+        logger.exception("Full traceback:")
+        sys.exit(1)
+
     app = Application.builder().token(token).build()
 
     task_conv = ConversationHandler(
