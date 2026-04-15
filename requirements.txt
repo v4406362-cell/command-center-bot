@@ -1,0 +1,7 @@
+python-telegram-bot==21.5
+gspread==6.1.4
+google-auth==2.36.0
+google-auth-oauthlib==1.2.1
+google-auth-httplib2==0.2.0
+openai==1.58.1
+aiohttp==3.11.11
